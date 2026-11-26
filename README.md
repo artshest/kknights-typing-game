@@ -37,7 +37,7 @@ Version **0.1.0** is the MVP — a training mode for **WebGL and Windows**. The 
 
 **Texts**
 - **Two sources, chosen in the menu**: a random text from the built-in library (never the same one twice in a row) or an article from kknights.com by its public link, validated before loading.
-- **Article fragments made of whole paragraphs** within a configured length (300–600 characters by default) — sentences are never cut in the middle.
+- **Article fragments made of whole paragraphs** with a target length of 300–600 characters by default. The actual length depends on paragraph size.
 - **Text normalization**: typographic quotes, dashes and ellipses become ASCII, line breaks become spaces, characters that can't be typed are removed.
 - **Reliable loading**: 15-second timeout, cancellation when leaving the screen, a clear message for each failure reason (no connection, not found, timeout, unknown format) and a Retry button.
 
@@ -49,7 +49,7 @@ Version **0.1.0** is the MVP — a training mode for **WebGL and Windows**. The 
 
 **Engineering**
 - **State machine** for the game flow: Menu → Loading → Typing → Results.
-- **EditMode tests for every layer** except the composition root — from the domain to real TextMeshPro rendering, including the build tool.
+- **EditMode tests** cover the domain, game flow, adapters, TextMeshPro rendering, scene wiring through VContainer, and the build tool.
 - **Build tool** `KK/Build`: WebGL and Windows profiles, version bump with a CHANGELOG release, build report and a zip for itch.io; also runs from the command line.
 
 ## Tech Stack
@@ -60,6 +60,7 @@ Version **0.1.0** is the MVP — a training mode for **WebGL and Windows**. The 
 | **C#**, assembly definitions | Code split into layer assemblies; the compiler enforces dependency direction |
 | **UniTask** | async/await integrated into the Unity PlayerLoop; works on WebGL where there are no threads |
 | **R3** | Reactive properties for ViewModel → View binding |
+| **VContainer** | Dependency injection and lifetime management in `KK.Bootstrap` |
 | **Input System** | Text input through `Keyboard.onTextInput`, which respects the OS keyboard layout |
 | **TextMeshPro** | Text rendering; static font atlases with Cyrillic |
 | **UnityWebRequest** / **HttpClient** | Loading articles: the first in the browser, the second in the Editor and on Windows (see the decisions below) |
@@ -95,10 +96,10 @@ flowchart LR
 | `KK.App` | Game state machine and ports: screens, text providers, input, clock, logger | No Unity API |
 | `KK.Infrastructure` | Port implementations: text providers and library, site API parser, network loaders with a timeout, keyboard input, clock, logger | Doesn't know about Presentation |
 | `KK.Presentation` | MVVM: views of the menu, loading, typing and results screens, `TypingViewModel`, formatters | Doesn't know about Infrastructure |
-| `KK.Bootstrap` | Composition root: `GameEntryPoint`, text provider factory | The only assembly that knows all the others |
+| `KK.Bootstrap` | Composition root with `GameLifetimeScope`, `GameFlow`, and the text provider factory | The only game layer that references VContainer |
 | `KK.Build.Editor` | Build tool: window, CLI, version and CHANGELOG handling | Editor only, doesn't reference game assemblies |
 
-**Execution flow.** `GameEntryPoint` assembles the objects, registers the states and enters `MenuState`; it makes no game decisions itself. The menu passes the player's choice of a text source to `LoadingState`, which loads and normalizes the text; `TypingState` creates the input for the round and hands a `TypingSession` to the typing screen; when the session completes, `ResultsState` shows the result and leads back to typing, loading or the menu. Each state talks to its screen only through a port interface, so the whole flow is tested on fake screens.
+**Execution flow.** `GameLifetimeScope` registers scene components, services, and states with VContainer. `GameFlow` registers the states with the state machine, enters `MenuState`, and exits the active state when the scope is disposed. `LoadingState` loads and normalizes the text selected in the menu. `TypingState` creates input for the round and passes a `TypingSession` to the typing screen. `ResultsState` shows the result and leads back to typing, loading, or the menu. Application tests exercise the states through screen ports. Bootstrap tests use `SampleScene` to check dependency resolution, entry into the menu, and cancellation when the scope is disposed during loading.
 
 ## Key Design Decisions
 
@@ -127,7 +128,7 @@ Assets/Scripts/
 │   ├── Web/          UnityWebRequest / HttpClient loaders, TimeoutWebTextLoader
 │   └── Input/        TextInputHandler
 ├── Presentation/     KK.Presentation — Menu/, Loading/, Typing/, Results/, Decor/
-├── Bootstrap/        KK.Bootstrap — GameEntryPoint, provider factory
+├── Bootstrap/        KK.Bootstrap — GameLifetimeScope, GameFlow, provider factory
 └── Build/Editor/     KK.Build.Editor — build tool
 
 Assets/Tests/         one EditMode test assembly per layer + KK.Build.Editor.Tests
@@ -139,7 +140,7 @@ Assets/Art/Battle/    battle scene sprites
 
 **Requirements:** Unity **6000.6.4f1**.
 
-1. Clone the repository and open the folder in Unity Hub. Packages are restored automatically; UniTask and R3 come from the OpenUPM scoped registry.
+1. Clone the repository and open the folder in Unity Hub. Unity restores the packages automatically, including UniTask, R3, and VContainer from OpenUPM.
 2. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
 3. In the menu, choose a random text or paste a link to a kknights.com article (`https://kknights.com/posts/<slug>`), then start typing.
 
@@ -196,7 +197,7 @@ KKnights Typing Game — игра-тренажёр слепой печати: и
 
 **Тексты**
 - **Два источника на выбор в меню**: случайный текст из встроенной библиотеки (без повтора подряд) или статья с kknights.com по публичной ссылке, которая проверяется до загрузки.
-- **Фрагмент статьи из целых абзацев** заданной длины (по умолчанию 300–600 символов) — предложения не обрезаются посередине.
+- **Фрагмент статьи из целых абзацев** с целевой длиной 300–600 символов по умолчанию. Фактическая длина зависит от размера абзацев.
 - **Нормализация текста**: типографские кавычки, тире и многоточия приводятся к ASCII, переводы строк становятся пробелами, ненабираемые символы удаляются.
 - **Надёжная загрузка**: таймаут 15 секунд, отмена при уходе с экрана, понятное сообщение для каждой причины сбоя (нет связи, не найдено, таймаут, незнакомый формат) и кнопка «Повторить».
 
@@ -208,7 +209,7 @@ KKnights Typing Game — игра-тренажёр слепой печати: и
 
 **Инженерная часть**
 - **Машина состояний** игрового потока: Меню → Загрузка → Набор → Результаты.
-- **EditMode-тесты для каждого слоя**, кроме composition root, — от домена до рендеринга на настоящем TextMeshPro, включая тулзу сборок.
+- **EditMode-тесты** покрывают домен, игровой поток, адаптеры, рендеринг TextMeshPro, подключение компонентов сцены через VContainer и инструмент сборки.
 - **Тулза сборок** `KK/Build`: профили WebGL и Windows, повышение версии с выпуском CHANGELOG, отчёт о сборке и zip для itch.io; запускается и из командной строки.
 
 ## Стек технологий
@@ -219,6 +220,7 @@ KKnights Typing Game — игра-тренажёр слепой печати: и
 | **C#**, assembly definitions | Код разделён на сборки по слоям; направление зависимостей проверяет компилятор |
 | **UniTask** | async/await, встроенный в PlayerLoop Unity; работает в WebGL, где нет потоков |
 | **R3** | Реактивные свойства для связки ViewModel → View |
+| **VContainer** | Внедрение зависимостей и управление временем жизни в `KK.Bootstrap` |
 | **Input System** | Ввод текста через `Keyboard.onTextInput` с учётом раскладки ОС |
 | **TextMeshPro** | Рендеринг текста; статические атласы шрифтов с кириллицей |
 | **UnityWebRequest** / **HttpClient** | Загрузка статей: первый — в браузере, второй — в редакторе и на Windows (см. решения ниже) |
@@ -254,10 +256,10 @@ flowchart LR
 | `KK.App` | Машина состояний игры и порты: экраны, провайдеры текста, ввод, часы, логгер | Без Unity API |
 | `KK.Infrastructure` | Реализации портов: провайдеры и библиотека текстов, парсер API сайта, сетевые загрузчики с таймаутом, ввод с клавиатуры, часы, логгер | Не знает о Presentation |
 | `KK.Presentation` | MVVM: View экранов меню, загрузки, набора и результатов, `TypingViewModel`, форматтеры | Не знает об Infrastructure |
-| `KK.Bootstrap` | Composition root: `GameEntryPoint`, фабрика провайдеров текста | Единственная сборка, знающая все остальные |
+| `KK.Bootstrap` | Точка сборки игры с `GameLifetimeScope`, `GameFlow` и фабрикой провайдеров текста | Единственный игровой слой со ссылкой на VContainer |
 | `KK.Build.Editor` | Тулза сборок: окно, CLI, работа с версией и CHANGELOG | Только редактор, не ссылается на игровые сборки |
 
-**Поток выполнения.** `GameEntryPoint` собирает объекты, регистрирует состояния и входит в `MenuState`; решений об игре он не принимает. Меню передаёт выбранный игроком источник текста в `LoadingState`, который загружает и нормализует текст; `TypingState` создаёт ввод на раунд и отдаёт `TypingSession` экрану набора; по завершении сессии `ResultsState` показывает итог и ведёт обратно в набор, загрузку или меню. Каждое состояние общается со своим экраном только через интерфейс-порт, поэтому весь поток протестирован на фейковых экранах.
+**Поток выполнения.** `GameLifetimeScope` регистрирует компоненты сцены, сервисы и состояния в VContainer. `GameFlow` добавляет состояния в машину состояний, входит в `MenuState` и завершает активное состояние при освобождении контейнера. `LoadingState` загружает и нормализует текст из выбранного в меню источника. `TypingState` создаёт ввод на раунд и передаёт `TypingSession` экрану набора. `ResultsState` показывает итог и ведёт обратно в набор, загрузку или меню. Тесты слоя приложения проверяют состояния через порты экранов. Тесты Bootstrap используют `SampleScene` и проверяют разрешение зависимостей, вход в меню и отмену загрузки при освобождении контейнера.
 
 ## Ключевые решения
 
@@ -286,7 +288,7 @@ Assets/Scripts/
 │   ├── Web/          загрузчики UnityWebRequest / HttpClient, TimeoutWebTextLoader
 │   └── Input/        TextInputHandler
 ├── Presentation/     KK.Presentation — Menu/, Loading/, Typing/, Results/, Decor/
-├── Bootstrap/        KK.Bootstrap — GameEntryPoint, фабрика провайдеров
+├── Bootstrap/        KK.Bootstrap — GameLifetimeScope, GameFlow, фабрика провайдеров
 └── Build/Editor/     KK.Build.Editor — тулза сборок
 
 Assets/Tests/         по тестовой EditMode-сборке на слой + KK.Build.Editor.Tests
@@ -298,7 +300,7 @@ Assets/Art/Battle/    спрайты боевой сцены
 
 **Требования:** Unity **6000.6.4f1**.
 
-1. Клонируйте репозиторий и откройте папку через Unity Hub. Пакеты восстановятся автоматически, UniTask и R3 подтягиваются из scoped registry OpenUPM.
+1. Клонируйте репозиторий и откройте папку через Unity Hub. Unity автоматически восстановит пакеты, включая UniTask, R3 и VContainer из OpenUPM.
 2. Откройте `Assets/Scenes/SampleScene.unity` и нажмите **Play**.
 3. В меню выберите случайный текст или вставьте ссылку на статью kknights.com (`https://kknights.com/posts/<slug>`) и начинайте печатать.
 
