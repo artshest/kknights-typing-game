@@ -1,0 +1,20 @@
+{
+    "name": "KK.Bootstrap.Tests",
+    "rootNamespace": "KK.Bootstrap.Tests",
+    "references": [
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "GUID:4908296a7d2d16e4ba4b5d8044919592",
+        "GUID:e9726345228aa4b4a9368aed3da446eb",
+        "GUID:558c893f653d86d4280aaf2c08fbece7",
+        "GUID:56a147e8f1401214db633bc3612496a3",
+        "GUID:b0214a6008ed146ff8f122a6a9c2f6cc",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23"
+    ],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "noEngineReferences": false
+}
