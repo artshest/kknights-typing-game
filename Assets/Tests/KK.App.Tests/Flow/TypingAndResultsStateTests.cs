@@ -9,8 +9,6 @@ namespace KK.App.Tests.Flow
 {
     public class TypingAndResultsStateTests
     {
-        private static readonly TypingResult SomeResult = new(300, 0.95, 2, 40, TimeSpan.FromSeconds(8));
-
         private FlowTestContext _context;
 
         [SetUp]
@@ -24,16 +22,16 @@ namespace KK.App.Tests.Flow
         {
             _context.EnterTyping("текст");
 
-            Assert.That(_context.TypingScreen.Session.TypingText, Is.EqualTo("текст"));
+            Assert.That(_context.TypingScreen.Round.TypingText, Is.EqualTo("текст"));
         }
 
         [Test]
-        public void TypingEnter_CreatesInputAndPassesToScreen()
+        public void TypingEnter_CreatesInputForRound()
         {
             _context.EnterTyping("текст");
 
             Assert.That(_context.InputFactory.Created, Has.Count.EqualTo(1));
-            Assert.That(_context.TypingScreen.Input, Is.SameAs(_context.InputFactory.Last));
+            Assert.That(_context.InputFactory.Last.HasSubscribers, Is.True);
             Assert.That(_context.InputFactory.Last.IsDisposed, Is.False);
         }
 
@@ -42,21 +40,29 @@ namespace KK.App.Tests.Flow
         {
             _context.EnterTyping("текст");
             FakeTypingInput input = _context.InputFactory.Last;
+            _context.TypingScreen.OnEnd = () =>
+            {
+                Assert.That(input.IsDisposed, Is.False);
+                Assert.That(input.HasSubscribers, Is.True);
+            };
 
             _context.Machine.Exit();
 
-            Assert.That(_context.TypingScreen.InputDisposedAtEnd, Is.False, "Экран заканчивает раунд, пока ввод ещё жив");
+            Assert.That(_context.TypingScreen.Round, Is.Null);
+            Assert.That(input.HasSubscribers, Is.False);
             Assert.That(input.IsDisposed, Is.True);
         }
 
         [Test]
-        public void TypingCompleted_DisposesInput()
+        public void TypingCompleted_DisposesInputInsideItsEvent()
         {
             _context.EnterTyping("текст");
 
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
 
             Assert.That(_context.InputFactory.Last.IsDisposed, Is.True);
+            Assert.That(_context.InputFactory.Last.DisposedDuringInput, Is.True);
+            Assert.That(_context.InputFactory.Last.HasSubscribers, Is.False);
         }
 
         [Test]
@@ -64,14 +70,14 @@ namespace KK.App.Tests.Flow
         {
             _context.EnterTyping("текст");
             FakeTypingInput first = _context.InputFactory.Last;
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
 
             _context.ResultsScreen.ClickRestart();
 
             Assert.That(_context.InputFactory.Created, Has.Count.EqualTo(2));
             Assert.That(first.IsDisposed, Is.True);
             Assert.That(_context.InputFactory.Last.IsDisposed, Is.False);
-            Assert.That(_context.TypingScreen.Input, Is.SameAs(_context.InputFactory.Last));
+            Assert.That(_context.InputFactory.Last.HasSubscribers, Is.True);
         }
 
         [Test]
@@ -97,24 +103,24 @@ namespace KK.App.Tests.Flow
         {
             _context.EnterTyping("текст");
 
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
 
             Assert.That(_context.Machine.CurrentState, Is.InstanceOf<ResultsState>());
-            Assert.That(_context.ResultsScreen.ShownResult, Is.EqualTo(SomeResult));
-            Assert.That(_context.TypingScreen.Session, Is.Null, "Раунд должен закончиться");
-            Assert.That(_context.TypingScreen.HasCompletedSubscribers, Is.False);
+            Assert.That(_context.ResultsScreen.ShownResult,
+                Is.EqualTo(new TypingResult(75, 1, 0, 5, TimeSpan.FromSeconds(4))));
+            Assert.That(_context.TypingScreen.Round, Is.Null, "Раунд должен закончиться");
         }
 
         [Test]
         public void Restart_EntersTypingWithSameText()
         {
             _context.EnterTyping("текст");
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
 
             _context.ResultsScreen.ClickRestart();
 
             Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TypingState>());
-            Assert.That(_context.TypingScreen.Session.TypingText, Is.EqualTo("текст"));
+            Assert.That(_context.TypingScreen.Round.TypingText, Is.EqualTo("текст"));
             Assert.That(_context.TypingScreen.BeginCount, Is.EqualTo(2));
             Assert.That(_context.ResultsScreen.ShownResult, Is.Null);
             Assert.That(_context.ResultsScreen.HasSubscribers, Is.False);
@@ -124,7 +130,7 @@ namespace KK.App.Tests.Flow
         public void NextText_EntersLoading()
         {
             _context.EnterTyping("текст");
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
 
             _context.ResultsScreen.ClickNextText();
 
@@ -139,7 +145,7 @@ namespace KK.App.Tests.Flow
         public void MenuRequested_EntersMenu()
         {
             _context.EnterTyping("текст");
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
 
             _context.ResultsScreen.ClickMenu();
 
@@ -155,7 +161,7 @@ namespace KK.App.Tests.Flow
             _context.Machine.Enter<MenuState>();
             _context.MenuScreen.ClickLibrary();
             _context.Provider.Complete("первый");
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
             _context.ResultsScreen.ClickMenu();
 
             _context.MenuScreen.ClickArticle(FakeArticleLinkValidator.ValidLink);
@@ -167,7 +173,7 @@ namespace KK.App.Tests.Flow
                 TextSource.Article(FakeArticleLinkValidator.ValidLink)
             }));
             Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TypingState>());
-            Assert.That(_context.TypingScreen.Session.TypingText, Is.EqualTo("второй"));
+            Assert.That(_context.TypingScreen.Round.TypingText, Is.EqualTo("второй"));
         }
 
         [Test]
@@ -175,20 +181,21 @@ namespace KK.App.Tests.Flow
         {
             _context.EnterLoading();
             _context.Provider.Complete("первый");
-            _context.TypingScreen.Complete(SomeResult);
+            _context.FinishTyping();
             _context.ResultsScreen.ClickNextText();
             _context.Provider.Complete("второй");
 
             Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TypingState>());
-            Assert.That(_context.TypingScreen.Session.TypingText, Is.EqualTo("второй"));
+            Assert.That(_context.TypingScreen.Round.TypingText, Is.EqualTo("второй"));
         }
 
         [Test]
         public void Constructors_NullDependency_Throw()
         {
-            Assert.Throws<ArgumentNullException>(() => new TypingState(null, _context.TypingScreen, _context.InputFactory));
-            Assert.Throws<ArgumentNullException>(() => new TypingState(_context.Machine, null, _context.InputFactory));
-            Assert.Throws<ArgumentNullException>(() => new TypingState(_context.Machine, _context.TypingScreen, null));
+            Assert.Throws<ArgumentNullException>(() => new TypingState(null, _context.TypingScreen, _context.InputFactory, _context.Clock));
+            Assert.Throws<ArgumentNullException>(() => new TypingState(_context.Machine, null, _context.InputFactory, _context.Clock));
+            Assert.Throws<ArgumentNullException>(() => new TypingState(_context.Machine, _context.TypingScreen, null, _context.Clock));
+            Assert.Throws<ArgumentNullException>(() => new TypingState(_context.Machine, _context.TypingScreen, _context.InputFactory, null));
             Assert.Throws<ArgumentNullException>(() => new ResultsState(null, _context.ResultsScreen));
             Assert.Throws<ArgumentNullException>(() => new ResultsState(_context.Machine, null));
         }

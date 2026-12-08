@@ -1,5 +1,4 @@
 ﻿using KK.App.Flow.Screens;
-using KK.App.Timing;
 using KK.App.Typing;
 using KK.Core.Typing;
 using R3;
@@ -33,32 +32,20 @@ namespace KK.Presentation.Typing
         [SerializeField]
         private TextMeshProUGUI _duration;
 
-        public event Action<TypingResult> Completed;
-
-        private IClock _clock;
         private TypingViewModel _viewModel;
         private DisposableBag _disposables;
 
-        public void Construct(IClock clock)
+        public void Begin(TypingRound round)
         {
-            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-        }
-
-        public void Begin(TypingSession session, ITypingInput input)
-        {
-            if (input == null)
-                throw new ArgumentNullException(nameof(input));
-            if (_clock == null)
-                throw new InvalidOperationException($"Перед {nameof(Begin)} нужно вызвать {nameof(Construct)}");
+            if (round == null)
+                throw new ArgumentNullException(nameof(round));
 
             End();
 
-            _viewModel = new TypingViewModel(input, session, _clock);
-            _viewModel.Completed += HandleCompleted;
+            _viewModel = new TypingViewModel(round);
 
-            _viewModel.CurrentIndex
-                .CombineLatest(_viewModel.HasMistake, (index, hasMistake) => (index, hasMistake))
-                .Subscribe(state => ShowProgress(state.index, state.hasMistake))
+            _viewModel.Cursor
+                .Subscribe(cursor => ShowProgress(cursor.Index, cursor.HasMistake))
                 .AddTo(ref _disposables);
             _viewModel.Stats.Subscribe(ShowStats).AddTo(ref _disposables);
         }
@@ -72,7 +59,6 @@ namespace KK.Presentation.Typing
             _disposables.Dispose();
             _disposables = new DisposableBag();
 
-            _viewModel.Completed -= HandleCompleted;
             _viewModel.Dispose();
             _viewModel = null;
 
@@ -88,11 +74,6 @@ namespace KK.Presentation.Typing
         {
             // Скорость падает и во время паузы игрока, поэтому пересчёт идёт каждый кадр, а не только по нажатию
             _viewModel?.Tick();
-        }
-
-        private void HandleCompleted(TypingResult result)
-        {
-            Completed?.Invoke(result);
         }
 
         private void ShowProgress(int index, bool hasMistake)

@@ -1,7 +1,5 @@
 using KK.App.Flow;
 using KK.App.Flow.Screens;
-using KK.App.Timing;
-using KK.Presentation.Typing;
 using System;
 using VContainer.Unity;
 
@@ -17,8 +15,6 @@ namespace KK.Bootstrap
         private readonly IMenuScreen _menuScreen;
         private readonly ILoadingScreen _loadingScreen;
         private readonly IResultsScreen _resultsScreen;
-        private readonly TypingView _typingView;
-        private readonly IClock _clock;
 
         public GameFlow(
             GameStateMachine stateMachine,
@@ -28,9 +24,7 @@ namespace KK.Bootstrap
             ResultsState resultsState,
             IMenuScreen menuScreen,
             ILoadingScreen loadingScreen,
-            IResultsScreen resultsScreen,
-            TypingView typingView,
-            IClock clock)
+            IResultsScreen resultsScreen)
         {
             _stateMachine = stateMachine ?? throw new ArgumentNullException(nameof(stateMachine));
             _menuState = menuState ?? throw new ArgumentNullException(nameof(menuState));
@@ -40,8 +34,6 @@ namespace KK.Bootstrap
             _menuScreen = menuScreen ?? throw new ArgumentNullException(nameof(menuScreen));
             _loadingScreen = loadingScreen ?? throw new ArgumentNullException(nameof(loadingScreen));
             _resultsScreen = resultsScreen ?? throw new ArgumentNullException(nameof(resultsScreen));
-            _typingView = typingView ?? throw new ArgumentNullException(nameof(typingView));
-            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         }
 
         public void Start()
@@ -49,8 +41,6 @@ namespace KK.Bootstrap
             _menuScreen.Hide();
             _loadingScreen.Hide();
             _resultsScreen.Hide();
-
-            _typingView.Construct(_clock);
 
             _stateMachine.Register(_menuState);
             _stateMachine.Register(_loadingState);

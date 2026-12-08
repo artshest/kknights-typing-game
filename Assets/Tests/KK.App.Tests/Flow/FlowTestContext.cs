@@ -20,6 +20,7 @@ namespace KK.App.Tests.Flow
         public readonly FakeTextProviderFactory ProviderFactory = new();
         public readonly FakeAppLogger Logger = new();
         public readonly FakeTypingInputFactory InputFactory = new();
+        public readonly FakeClock Clock = new();
 
         public ControlledTextProvider Provider => ProviderFactory.Provider;
 
@@ -28,7 +29,7 @@ namespace KK.App.Tests.Flow
             Machine.Register(new MenuState(Machine, MenuScreen, new FakeArticleLinkValidator(), DefaultLink));
             Machine.Register(new LoadingState(Machine, LoadingScreen, ProviderFactory,
                 new TextNormalizationOptions { ReplaceYo = replaceYo }, Logger));
-            Machine.Register(new TypingState(Machine, TypingScreen, InputFactory));
+            Machine.Register(new TypingState(Machine, TypingScreen, InputFactory, Clock));
             Machine.Register(new ResultsState(Machine, ResultsScreen));
         }
 
@@ -40,6 +41,16 @@ namespace KK.App.Tests.Flow
         public void EnterTyping(string text)
         {
             Machine.Enter<TypingState, LoadedText>(new LoadedText(text, Source));
+        }
+
+        public void FinishTyping()
+        {
+            FakeTypingInput input = InputFactory.Last;
+            foreach (char character in TypingScreen.Round.TypingText)
+            {
+                input.Type(character);
+                Clock.Advance(1);
+            }
         }
     }
 }

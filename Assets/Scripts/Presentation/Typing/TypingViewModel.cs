@@ -1,4 +1,3 @@
-using KK.App.Timing;
 using KK.App.Typing;
 using KK.Core.Typing;
 using R3;
@@ -8,62 +7,37 @@ namespace KK.Presentation.Typing
 {
     public class TypingViewModel : IDisposable
     {
-        public readonly string TypingText;
-        public ReadOnlyReactiveProperty<int> CurrentIndex => _currentIndex;
-        public ReadOnlyReactiveProperty<bool> HasMistake => _hasMistake;
+        public string TypingText => _round.TypingText;
+        public ReadOnlyReactiveProperty<(int Index, bool HasMistake)> Cursor => _cursor;
         public ReadOnlyReactiveProperty<TypingResult> Stats => _stats;
 
-        public event Action<TypingResult> Completed;
-
-        private readonly ReactiveProperty<int> _currentIndex = new(0);
-        private readonly ReactiveProperty<bool> _hasMistake = new(false);
+        private readonly ReactiveProperty<(int Index, bool HasMistake)> _cursor;
         private readonly ReactiveProperty<TypingResult> _stats;
-        private readonly ITypingInput _typingInput;
-        private readonly TypingSession _typingSession;
-        private readonly IClock _clock;
+        private readonly TypingRound _round;
 
-        public TypingViewModel(ITypingInput typingInput, TypingSession typingSession, IClock clock)
+        public TypingViewModel(TypingRound round)
         {
-            _typingInput = typingInput;
-            _typingSession = typingSession;
-            _clock = clock;
-
-            TypingText = _typingSession.TypingText;
-            _stats = new ReactiveProperty<TypingResult>(_typingSession.GetResult(_clock.Now));
-
-            _typingInput.OnTextInput += HandleTextInput;
+            _round = round ?? throw new ArgumentNullException(nameof(round));
+            _cursor = new ReactiveProperty<(int Index, bool HasMistake)>(_round.Cursor);
+            _stats = new ReactiveProperty<TypingResult>(_round.GetStats());
+            _round.KeystrokeProcessed += HandleKeystroke;
         }
 
-        private void HandleTextInput(char input)
+        private void HandleKeystroke(Keystroke _, TypingResult stats)
         {
-            if (!_typingSession.TryType(input, _clock.Now, out Keystroke keystroke))
-                return;
-
-            _stats.Value = _typingSession.GetResult(_clock.Now);
-
-            if (!keystroke.IsCorrect)
-            {
-                _hasMistake.Value = true;
-                return;
-            }
-
-            _hasMistake.Value = false;
-            _currentIndex.Value = _typingSession.CurrentIndex;
-
-            if (_typingSession.IsCompleted)
-                Completed?.Invoke(_stats.Value);
+            _stats.Value = stats;
+            _cursor.Value = _round.Cursor;
         }
 
         public void Tick()
         {
-            _stats.Value = _typingSession.GetResult(_clock.Now);
+            _stats.Value = _round.GetStats();
         }
 
         public void Dispose()
         {
-            _typingInput.OnTextInput -= HandleTextInput;
-            _currentIndex.Dispose();
-            _hasMistake.Dispose();
+            _round.KeystrokeProcessed -= HandleKeystroke;
+            _cursor.Dispose();
             _stats.Dispose();
         }
     }

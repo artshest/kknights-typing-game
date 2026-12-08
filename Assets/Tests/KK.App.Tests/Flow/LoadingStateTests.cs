@@ -49,7 +49,7 @@ namespace KK.App.Tests.Flow
             _context.Provider.Complete("  Ёж\nи  ёлка  ");
 
             Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TypingState>());
-            Assert.That(_context.TypingScreen.Session.TypingText, Is.EqualTo("Еж и елка"));
+            Assert.That(_context.TypingScreen.Round.TypingText, Is.EqualTo("Еж и елка"));
             Assert.That(_context.LoadingScreen.Current, Is.EqualTo(FakeLoadingScreen.Status.Hidden));
         }
 
@@ -61,7 +61,7 @@ namespace KK.App.Tests.Flow
 
             context.Provider.Complete("ёж");
 
-            Assert.That(context.TypingScreen.Session.TypingText, Is.EqualTo("ёж"));
+            Assert.That(context.TypingScreen.Round.TypingText, Is.EqualTo("ёж"));
         }
 
         [TestCase(TextLoadErrorReason.Network)]
