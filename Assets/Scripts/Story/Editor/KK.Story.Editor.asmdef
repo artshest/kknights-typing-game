@@ -1,0 +1,4 @@
+{
+    "name": "KK.Story.Editor",
+    "includePlatforms": ["Editor"]
+}

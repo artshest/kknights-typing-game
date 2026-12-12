@@ -11,8 +11,8 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
+  - StoryPlayer
+  - StoryObstacle
   - 
   - 
   - 
@@ -40,6 +40,18 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Ground
+    uniqueID: 12283001
+    locked: 0
+  - name: GroundDetails
+    uniqueID: 12283002
+    locked: 0
+  - name: World
+    uniqueID: 12283003
+    locked: 0
+  - name: Foreground
+    uniqueID: 12283004
     locked: 0
   m_RenderingLayers:
   - Default
