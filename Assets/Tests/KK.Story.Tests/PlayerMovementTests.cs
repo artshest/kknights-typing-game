@@ -52,6 +52,24 @@ namespace KK.Story.Tests
                 Assert.That(prop.offset, Is.EqualTo(Vector2.zero), prop.name);
         }
 
+        [TestCase(Key.W, "PlayerUp", false)]
+        [TestCase(Key.S, "PlayerDown", false)]
+        [TestCase(Key.A, "PlayerLeft", false)]
+        [TestCase(Key.D, "PlayerLeft", true)]
+        public void Facing_KeepsSpriteWhenStopped(Key key, string sprite, bool mirrored)
+        {
+            var visual = _player.GetComponent<SpriteRenderer>();
+            Assert.That(visual.sprite.name, Is.EqualTo("PlayerDown"));
+            Press(_keyboard[key]);
+            InvokeLifecycle("FixedUpdate");
+            Assert.That(visual.sprite.name, Is.EqualTo(sprite));
+            Assert.That(visual.flipX, Is.EqualTo(mirrored));
+            Release(_keyboard[key]);
+            InvokeLifecycle("FixedUpdate");
+            Assert.That(visual.sprite.name, Is.EqualTo(sprite));
+            Assert.That(visual.flipX, Is.EqualTo(mirrored));
+        }
+
         [Test]
         public void Diagonal_HasSameSpeedAsArrow()
         {

@@ -9,6 +9,9 @@ namespace KK.Story.Player
         [SerializeField] private InputAction _move;
         [SerializeField, Min(0)] private float _speed = 3.5f;
         [SerializeField] private SpriteRenderer _visual;
+        [SerializeField] private Sprite _down;
+        [SerializeField] private Sprite _up;
+        [SerializeField] private Sprite _left;
 
         private Rigidbody2D _body;
         private bool _allowed = true;
@@ -52,8 +55,11 @@ namespace KK.Story.Player
             if (!_move.enabled) return;
             Vector2 direction = _move.ReadValue<Vector2>().normalized;
             _body.linearVelocity = direction * _speed;
-            if (direction != Vector2.zero) Facing = direction;
-            if (direction.x != 0) _visual.flipX = direction.x < 0;
+            if (direction == Vector2.zero || direction == Facing) return;
+
+            Facing = direction;
+            _visual.flipX = direction.x > 0;
+            _visual.sprite = direction.x != 0 ? _left : direction.y > 0 ? _up : _down;
         }
     }
 }

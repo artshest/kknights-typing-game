@@ -85,7 +85,7 @@ SpriteRenderer:
   m_SortingLayer: 3
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: a4e51d9a3d77a8a4b8823f35272fb6ab, type: 3}
+  m_Sprite: {fileID: 2616865463823515359, guid: 1ee469032fc2b3c41ad070a6d0230b8f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -276,3 +276,6 @@ MonoBehaviour:
     m_Priority: 0
   _speed: 3.5
   _visual: {fileID: 1570954695521352790}
+  _down: {fileID: 2616865463823515359, guid: 1ee469032fc2b3c41ad070a6d0230b8f, type: 3}
+  _up: {fileID: 2023370443, guid: 1ee469032fc2b3c41ad070a6d0230b8f, type: 3}
+  _left: {fileID: -1566489310, guid: 1ee469032fc2b3c41ad070a6d0230b8f, type: 3}
