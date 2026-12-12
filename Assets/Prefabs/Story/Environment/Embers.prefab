@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1146486466599869117}
   - component: {fileID: 6396694154872173563}
   - component: {fileID: 5102701828480986669}
+  - component: {fileID: 2782578945815470114}
   m_Layer: 7
   m_Name: Embers
   m_TagString: Untagged
@@ -142,3 +143,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77694f015c414b04fbc1312a051dd26e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: KK.Story::KK.Story.World.DepthSorting
+--- !u!114 &2782578945815470114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2175848556678705420}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 875e2081c74bdb64bb70161f7207257a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: KK.Story::KK.Story.Interaction.InteractableObject
+  _dialogue: {fileID: 11400000, guid: 7cad282b1d763ce4bb9065c38f570e1c, type: 2}
+  _afterInteraction: {fileID: 0}
+  _promptHeight: 0.9

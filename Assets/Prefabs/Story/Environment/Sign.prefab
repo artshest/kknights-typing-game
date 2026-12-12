@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8717888808824659077}
   - component: {fileID: 8023717931678094015}
   - component: {fileID: 3630880501469135423}
+  - component: {fileID: 5174159259749650124}
   m_Layer: 7
   m_Name: Sign
   m_TagString: Untagged
@@ -142,3 +143,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77694f015c414b04fbc1312a051dd26e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: KK.Story::KK.Story.World.DepthSorting
+--- !u!114 &5174159259749650124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8728941909483734827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 875e2081c74bdb64bb70161f7207257a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: KK.Story::KK.Story.Interaction.InteractableObject
+  _dialogue: {fileID: 11400000, guid: 8bb4d246459a03d408cf7f924b6a1bc7, type: 2}
+  _afterInteraction: {fileID: 21300000, guid: ef183b529cb7f104ab6e8f65c31073d2, type: 3}
+  _promptHeight: 1.3

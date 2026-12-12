@@ -13,6 +13,8 @@ namespace KK.Story.Player
         private Rigidbody2D _body;
         private bool _allowed = true;
         private bool _focused = true;
+        public Vector2 Facing { get; private set; } = Vector2.down;
+        public bool CanMove => _move.enabled;
 
         private void Awake() => _body = GetComponent<Rigidbody2D>();
         private void OnEnable() => RefreshInput();
@@ -50,6 +52,7 @@ namespace KK.Story.Player
             if (!_move.enabled) return;
             Vector2 direction = _move.ReadValue<Vector2>().normalized;
             _body.linearVelocity = direction * _speed;
+            if (direction != Vector2.zero) Facing = direction;
             if (direction.x != 0) _visual.flipX = direction.x < 0;
         }
     }
