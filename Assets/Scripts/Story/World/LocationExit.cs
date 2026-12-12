@@ -8,6 +8,8 @@ namespace KK.Story.World
     {
         [SerializeField] private string _destination;
         [SerializeField] private string _spawn;
+        [SerializeField, Tooltip("Вернуться в предыдущую локацию, если там есть одноимённая точка входа.")]
+        private bool _returnToOrigin;
         public string Destination => _destination;
         public string Spawn => _spawn;
         public bool Available => isActiveAndEnabled;
@@ -16,7 +18,10 @@ namespace KK.Story.World
         public void Interact(DialogueView dialogue)
         {
             var loader = GetComponentInParent<LocationLoader>();
-            if (loader) loader.Travel(_destination, _spawn);
+            if (!loader) return;
+            var origin = _returnToOrigin && loader.PreviousId != null
+                ? loader.FindLocation(loader.PreviousId) : null;
+            loader.Travel(origin && origin.FindSpawn(_spawn) ? origin.Id : _destination, _spawn);
         }
     }
 }

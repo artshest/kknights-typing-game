@@ -314,6 +314,7 @@ MonoBehaviour:
   _locations:
   - {fileID: 8446726554289751806, guid: 18cf459a7c5b4cf4db23eff619df8e32, type: 3}
   - {fileID: 4396691466598667966, guid: db324352d1007f7469ad9cad393c4d8f, type: 3}
+  - {fileID: 461926078588053575, guid: 87458b167f33d734aab6897607195659, type: 3}
   _current: {fileID: 3838867078956855110}
   _player: {fileID: 5929613272773027889}
   _confiner: {fileID: 2794271657648913528}

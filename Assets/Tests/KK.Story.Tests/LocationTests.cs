@@ -31,6 +31,35 @@ namespace KK.Story.Tests
         }
 
         [Test]
+        public void TownSquare_HasStoryLandmarksAndShelterRoute()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Story/StoryMode.prefab");
+            var loader = root.GetComponent<LocationLoader>();
+            var town = loader.FindLocation("TownSquare");
+            Assert.That(town, Is.Not.Null);
+            Assert.That(((BoxCollider2D)town.Bounds).size, Is.EqualTo(new Vector2(40, 32)));
+            Assert.That(town.FindSpawn("FromDungeon"), Is.Not.Null);
+            // Доступность взаимодействия зависит от активности экземпляра в сцене.
+            var instance = Object.Instantiate(town);
+            try
+            {
+                foreach (var path in new[] { "Interactables/Sign", "Interactables/Embers", "NPC/Scout" })
+                    Assert.That(instance.transform.Find(path).GetComponent<Interaction.InteractableObject>().Available,
+                        Is.True, path);
+            }
+            finally { Object.DestroyImmediate(instance.gameObject); }
+
+            var entrance = town.transform.Find("Transitions/ToShelter").GetComponent<LocationExit>();
+            Assert.That(entrance.Destination, Is.EqualTo("Shelter"));
+            var shelter = loader.FindLocation(entrance.Destination);
+            Assert.That(shelter.FindSpawn(entrance.Spawn), Is.Not.Null);
+            var exit = shelter.transform.Find("Transitions/ReturnOutside").GetComponent<LocationExit>();
+            Assert.That(exit.Destination, Is.EqualTo(town.Id));
+            Assert.That(town.FindSpawn(exit.Spawn), Is.Not.Null);
+            Assert.That(loader.FindLocation("TestRoom").FindSpawn(exit.Spawn), Is.Not.Null);
+        }
+
+        [Test]
         public void AllReachableExits_ResolveToSpawnInsideDestination()
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Story/StoryMode.prefab");

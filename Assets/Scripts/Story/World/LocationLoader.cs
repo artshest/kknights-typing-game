@@ -16,6 +16,7 @@ namespace KK.Story.World
         private bool _travelling;
 
         public Location Current => _current;
+        public string PreviousId { get; private set; }
 
         private void Start() => PlacePlayer(_current.FindSpawn("InitialSpawn"));
 
@@ -45,6 +46,7 @@ namespace KK.Story.World
             yield return FadeTo(1);
 
             var previous = _current;
+            PreviousId = previous.Id;
             previous.gameObject.SetActive(false);
             _current = Instantiate(destination, previous.transform.parent, false);
             PlacePlayer(_current.FindSpawn(point));
