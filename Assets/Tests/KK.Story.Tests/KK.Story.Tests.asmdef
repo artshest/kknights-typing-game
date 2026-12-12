@@ -1,6 +1,7 @@
 {
     "name": "KK.Story.Tests",
     "references": [
+        "GUID:d0cc5352fbb58cd4e8e27d428c1d46bb",
         "GUID:708c0b302aa480148b2278904a3fe9ae",
         "GUID:75469ad4d38634e559750d17036d5f7c",
         "GUID:dc04f38471c3a459fb4d31124ee9127d",

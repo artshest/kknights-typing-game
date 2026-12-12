@@ -1,4 +1,5 @@
 {
     "name": "KK.Story.Editor",
+    "references": ["GUID:708c0b302aa480148b2278904a3fe9ae"],
     "includePlatforms": ["Editor"]
 }

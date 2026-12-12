@@ -9,6 +9,28 @@ namespace KK.Story.Tests
     public sealed class LocationTests
     {
         [Test]
+        public void LocationAssets_PassEditorValidation()
+        {
+            Assert.That(KK.Story.Editor.LocationTools.ValidateLocations(), Is.Empty);
+        }
+
+        [Test]
+        public void Template_HasEmptyGroupsAndPaintableLayers()
+        {
+            var template = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/Story/Locations/LocationTemplate.prefab");
+            foreach (var group in new[] { "Environment", "Interactables", "NPC", "Transitions" })
+                Assert.That(template.transform.Find(group).childCount, Is.Zero, group);
+            Assert.That(template.transform.Find("SpawnPoints/InitialSpawn"), Is.Not.Null);
+            foreach (var layer in new[] { "Ground", "GroundDetails", "Obstacles", "Collision", "Foreground" })
+                Assert.That(template.transform.Find("Grid/" + layer).GetComponent<UnityEngine.Tilemaps.Tilemap>(),
+                    Is.Not.Null, layer);
+            var palette = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Story/Palettes/Prototype.prefab");
+            Assert.That(palette.GetComponentInChildren<UnityEngine.Tilemaps.Tilemap>().GetUsedTilesCount(),
+                Is.GreaterThanOrEqualTo(3));
+        }
+
+        [Test]
         public void AllReachableExits_ResolveToSpawnInsideDestination()
         {
             var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Story/StoryMode.prefab");
