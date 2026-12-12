@@ -13,14 +13,16 @@ namespace KK.Story.Dialogue
         [SerializeField] private TMP_Text _hint;
         private DialogueData _data;
         private int _index;
+        private System.Action _onRead;
 
         public bool IsOpen => _data != null;
 
-        public void Open(DialogueData data)
+        public void Open(DialogueData data, System.Action onRead = null)
         {
             if (IsOpen || !data || data.Count == 0) return;
             _player.SetControlEnabled(false);
             _data = data;
+            _onRead = onRead;
             _index = 0;
             _speaker.text = data.Speaker;
             _panel.SetActive(true);
@@ -30,8 +32,14 @@ namespace KK.Story.Dialogue
         public void Advance()
         {
             if (!IsOpen) return;
-            if (++_index == _data.Count) Close();
-            else RenderLine();
+            if (++_index < _data.Count)
+            {
+                RenderLine();
+                return;
+            }
+            var completed = _onRead;
+            Close();
+            completed?.Invoke();
         }
 
         private void RenderLine()
@@ -44,6 +52,7 @@ namespace KK.Story.Dialogue
         {
             if (!IsOpen) return;
             _data = null;
+            _onRead = null;
             _panel.SetActive(false);
             if (_player) _player.SetControlEnabled(true);
         }

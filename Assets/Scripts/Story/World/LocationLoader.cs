@@ -1,5 +1,7 @@
 using System.Collections;
 using KK.Story.Player;
+using KK.Story.Progress;
+using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -14,11 +16,26 @@ namespace KK.Story.World
         [SerializeField] private CanvasGroup _curtain;
         [SerializeField, Min(0)] private float _fadeSeconds = .2f;
         private bool _travelling;
+        [SerializeField] private TMP_Text _objective;
+        public StoryProgress Progress { get; private set; }
 
         public Location Current => _current;
         public string PreviousId { get; private set; }
 
-        private void Start() => PlacePlayer(_current.FindSpawn("InitialSpawn"));
+        private void Start()
+        {
+            var start = _current.GetComponent<StoryLocation>();
+            Progress = new StoryProgress(start ? start.PreviewStep : StoryStep.ReadSign);
+            PlacePlayer(_current.FindSpawn("InitialSpawn"));
+        }
+
+        private void RefreshStory()
+        {
+            var story = _current.GetComponent<StoryLocation>();
+            var hint = story ? story.Apply(Progress, RefreshStory) : null;
+            _objective.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(hint));
+            _objective.text = hint ?? string.Empty;
+        }
 
         public Location FindLocation(string id)
         {
@@ -59,6 +76,7 @@ namespace KK.Story.World
 
         private void PlacePlayer(Transform spawn)
         {
+            RefreshStory();
             var body = _player.GetComponent<Rigidbody2D>();
             body.position = spawn.position;
             _player.transform.position = spawn.position;

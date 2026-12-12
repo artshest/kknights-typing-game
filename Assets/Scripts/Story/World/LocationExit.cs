@@ -17,6 +17,7 @@ namespace KK.Story.World
 
         public void Interact(DialogueView dialogue)
         {
+            if (!Available) return;
             var loader = GetComponentInParent<LocationLoader>();
             if (!loader) return;
             var origin = _returnToOrigin && loader.PreviousId != null
