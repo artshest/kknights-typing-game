@@ -20,12 +20,22 @@ namespace KK.Story.World
         public StoryProgress Progress { get; private set; }
 
         public Location Current => _current;
+        public bool Travelling => _travelling;
         public string PreviousId { get; private set; }
+
+        public void Initialize(StoryProgress progress)
+        {
+            Progress = progress;
+            var previous = _current;
+            previous.gameObject.SetActive(false);
+            _current = Instantiate(FindLocation("TownSquare"), previous.transform.parent, false);
+            Destroy(previous.gameObject);
+        }
 
         private void Start()
         {
             var start = _current.GetComponent<StoryLocation>();
-            Progress = new StoryProgress(start ? start.PreviewStep : StoryStep.ReadSign);
+            Progress ??= new StoryProgress(start ? start.PreviewStep : StoryStep.ReadSign);
             PlacePlayer(_current.FindSpawn("InitialSpawn"));
         }
 

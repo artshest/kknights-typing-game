@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using KK.Story.Dialogue;
 using KK.Story.Player;
+using KK.Story.Flow;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,12 +17,16 @@ namespace KK.Story.Interaction
         [SerializeField] private LayerMask _targets;
         private readonly List<Collider2D> _hits = new();
         private IInteractable _target;
+        private StoryStateMachine _flow;
+
+        private void Awake() => _flow = GetComponent<StoryStateMachine>();
 
         private void Update()
         {
             _target = null;
             var keyboard = Keyboard.current;
             if (keyboard == null || !Application.isFocused) return;
+            if (_flow && _flow.HandleOverlay(keyboard.escapeKey.wasPressedThisFrame)) return;
             bool interact = keyboard.eKey.wasPressedThisFrame;
             if (_dialogue.IsOpen)
             {

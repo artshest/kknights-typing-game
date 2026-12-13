@@ -1,4 +1,6 @@
 using KK.App.Flow;
+using KK.Bootstrap.Story;
+using KK.Story.Flow;
 using KK.App.Flow.Screens;
 using KK.App.Logging;
 using KK.App.Texts;
@@ -28,6 +30,9 @@ namespace KK.Bootstrap
         private TypingTextProviderFactory _providerFactory;
         [SerializeField]
         private MenuView _menuView;
+        [SerializeField] private MainMenuView _mainMenu;
+        [SerializeField] private StoryStateMachine _storyPrefab;
+        [SerializeField] private Camera _mainCamera;
         [SerializeField]
         private TypingView _typingView;
         [SerializeField]
@@ -49,6 +54,11 @@ namespace KK.Bootstrap
         {
             builder.RegisterComponent<TypingTextProviderFactory>(_providerFactory).As<ITypingTextProviderFactory>();
             builder.RegisterComponent<MenuView>(_menuView).As<IMenuScreen>();
+            builder.RegisterComponent(_mainMenu).As<IMainMenuScreen>();
+            builder.RegisterInstance(new StoryHost(this, _storyPrefab, _typingView.gameObject,
+                _mainCamera.gameObject)).As<IStoryHost>();
+            builder.Register<MainMenuState>(Lifetime.Singleton);
+            builder.Register<StoryState>(Lifetime.Singleton).As<IStoryState>();
             builder.RegisterComponent<TypingView>(_typingView).As<ITypingScreen>().AsSelf();
             builder.RegisterComponent<ResultsView>(_resultsView).As<IResultsScreen>();
             builder.RegisterComponent<LoadStatusView>(_loadStatusView).As<ILoadingScreen>();

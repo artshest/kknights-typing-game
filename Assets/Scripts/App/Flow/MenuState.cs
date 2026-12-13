@@ -25,6 +25,7 @@ namespace KK.App.Flow
         public void Enter()
         {
             _screen.LibrarySelected += HandleLibrarySelected;
+            _screen.BackRequested += _stateMachine.Enter<MainMenuState>;
             _screen.ArticleSelected += HandleArticleSelected;
             _screen.Show(_lastLink);
         }
@@ -32,6 +33,7 @@ namespace KK.App.Flow
         public void Exit()
         {
             _screen.LibrarySelected -= HandleLibrarySelected;
+            _screen.BackRequested -= _stateMachine.Enter<MainMenuState>;
             _screen.ArticleSelected -= HandleArticleSelected;
             _screen.Hide();
         }

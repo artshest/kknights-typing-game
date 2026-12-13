@@ -2,6 +2,7 @@
     "name": "KK.Bootstrap",
     "rootNamespace": "KK.Bootstrap",
     "references": [
+        "GUID:708c0b302aa480148b2278904a3fe9ae",
         "GUID:558c893f653d86d4280aaf2c08fbece7",
         "GUID:e9726345228aa4b4a9368aed3da446eb",
         "GUID:97e9a98cb95f54a458e87cc422033074",

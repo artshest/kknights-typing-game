@@ -61,7 +61,7 @@ namespace KK.Bootstrap.Tests
 
             Type[] singletonTypes =
             {
-                typeof(GameStateMachine), typeof(MenuState), typeof(LoadingState),
+                typeof(GameStateMachine), typeof(MainMenuState), typeof(IStoryState), typeof(MenuState), typeof(LoadingState),
                 typeof(TypingState), typeof(ResultsState), typeof(IClock), typeof(IAppLogger),
                 typeof(ITypingInputFactory), typeof(IArticleLinkValidator)
             };
@@ -74,7 +74,7 @@ namespace KK.Bootstrap.Tests
 
             Type[] screenPorts =
             {
-                typeof(IMenuScreen), typeof(ILoadingScreen), typeof(ITypingScreen),
+                typeof(IMainMenuScreen), typeof(IMenuScreen), typeof(ILoadingScreen), typeof(ITypingScreen),
                 typeof(IResultsScreen), typeof(ITypingTextProviderFactory)
             };
             foreach (var port in screenPorts)
@@ -93,12 +93,13 @@ namespace KK.Bootstrap.Tests
         {
             var container = _scope.Container;
             var machine = container.Resolve<GameStateMachine>();
-            var menu = (Component)container.Resolve<IMenuScreen>();
+            var menu = (Component)container.Resolve<IMainMenuScreen>();
             var entryPoint = container.Resolve<IReadOnlyList<IStartable>>().Single();
 
             entryPoint.Start();
 
-            Assert.That(machine.CurrentState, Is.SameAs(container.Resolve<MenuState>()));
+            Assert.That(machine.CurrentState, Is.SameAs(container.Resolve<MainMenuState>()));
+            Assert.That(((Component)container.Resolve<IMenuScreen>()).gameObject.activeSelf, Is.False);
             Assert.That(menu.gameObject.activeSelf, Is.True);
             Assert.That(((Component)container.Resolve<ILoadingScreen>()).gameObject.activeSelf, Is.False);
             Assert.That(((Component)container.Resolve<IResultsScreen>()).gameObject.activeSelf, Is.False);

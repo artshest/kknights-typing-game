@@ -9,6 +9,8 @@ namespace KK.Bootstrap
     {
         private readonly GameStateMachine _stateMachine;
         private readonly MenuState _menuState;
+        private readonly MainMenuState _mainMenu;
+        private readonly IStoryState _story;
         private readonly LoadingState _loadingState;
         private readonly TypingState _typingState;
         private readonly ResultsState _resultsState;
@@ -19,6 +21,8 @@ namespace KK.Bootstrap
         public GameFlow(
             GameStateMachine stateMachine,
             MenuState menuState,
+            MainMenuState mainMenu,
+            IStoryState story,
             LoadingState loadingState,
             TypingState typingState,
             ResultsState resultsState,
@@ -28,6 +32,8 @@ namespace KK.Bootstrap
         {
             _stateMachine = stateMachine ?? throw new ArgumentNullException(nameof(stateMachine));
             _menuState = menuState ?? throw new ArgumentNullException(nameof(menuState));
+            _mainMenu = mainMenu;
+            _story = story;
             _loadingState = loadingState ?? throw new ArgumentNullException(nameof(loadingState));
             _typingState = typingState ?? throw new ArgumentNullException(nameof(typingState));
             _resultsState = resultsState ?? throw new ArgumentNullException(nameof(resultsState));
@@ -43,11 +49,13 @@ namespace KK.Bootstrap
             _resultsScreen.Hide();
 
             _stateMachine.Register(_menuState);
+            _stateMachine.Register(_mainMenu);
+            _stateMachine.Register(_story);
             _stateMachine.Register(_loadingState);
             _stateMachine.Register(_typingState);
             _stateMachine.Register(_resultsState);
 
-            _stateMachine.Enter<MenuState>();
+            _stateMachine.Enter<MainMenuState>();
         }
 
         public void Dispose()

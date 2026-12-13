@@ -7,12 +7,14 @@ namespace KK.App.Tests.Fakes
     public class FakeMenuScreen : IMenuScreen
     {
         public event Action LibrarySelected;
+        public event Action BackRequested;
+        public void ClickBack() => BackRequested?.Invoke();
         public event Action<string> ArticleSelected;
 
         public bool IsShown { get; private set; }
         public string ShownLink { get; private set; }
         public int LinkErrorCount { get; private set; }
-        public bool HasSubscribers => LibrarySelected != null || ArticleSelected != null;
+        public bool HasSubscribers => LibrarySelected != null || ArticleSelected != null || BackRequested != null;
 
         public void Show(string link)
         {

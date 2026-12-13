@@ -10,6 +10,7 @@ namespace KK.Presentation.Menu
     {
         [SerializeField]
         private Button _libraryButton;
+        [SerializeField] private Button _backButton;
         [SerializeField]
         private TMP_InputField _linkInput;
         [SerializeField]
@@ -18,6 +19,8 @@ namespace KK.Presentation.Menu
         private TextMeshProUGUI _linkError;
 
         public event Action LibrarySelected;
+        public event Action BackRequested;
+        private void Back() => BackRequested?.Invoke();
         public event Action<string> ArticleSelected;
 
         public void Show(string link)
@@ -47,6 +50,7 @@ namespace KK.Presentation.Menu
         private void OnEnable()
         {
             _libraryButton.onClick.AddListener(HandleLibraryClicked);
+            _backButton.onClick.AddListener(Back);
             _articleButton.onClick.AddListener(HandleArticleClicked);
             _linkInput.onSubmit.AddListener(HandleLinkSubmitted);
             _linkInput.onValueChanged.AddListener(HandleLinkChanged);
@@ -55,6 +59,7 @@ namespace KK.Presentation.Menu
         private void OnDisable()
         {
             _libraryButton.onClick.RemoveListener(HandleLibraryClicked);
+            _backButton.onClick.RemoveListener(Back);
             _articleButton.onClick.RemoveListener(HandleArticleClicked);
             _linkInput.onSubmit.RemoveListener(HandleLinkSubmitted);
             _linkInput.onValueChanged.RemoveListener(HandleLinkChanged);
