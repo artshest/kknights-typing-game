@@ -173,7 +173,7 @@ namespace KK.App.Tests.Flow
 
             _context.LoadingScreen.ClickMenu();
 
-            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<MenuState>());
+            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TrainingMenuState>());
             Assert.That(_context.Provider.LastToken.IsCancellationRequested, Is.True);
             Assert.That(_context.LoadingScreen.Current, Is.EqualTo(FakeLoadingScreen.Status.Hidden));
             Assert.That(_context.MenuScreen.IsShown, Is.True);
@@ -189,7 +189,7 @@ namespace KK.App.Tests.Flow
 
             _context.LoadingScreen.ClickMenu();
 
-            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<MenuState>());
+            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TrainingMenuState>());
             Assert.That(_context.LoadingScreen.Current, Is.EqualTo(FakeLoadingScreen.Status.Hidden));
         }
 

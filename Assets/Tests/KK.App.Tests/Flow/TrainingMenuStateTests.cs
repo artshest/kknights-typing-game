@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace KK.App.Tests.Flow
 {
-    public class MenuStateTests
+    public class TrainingMenuStateTests
     {
         private const string InvalidLink = "просто текст";
 
@@ -21,7 +21,7 @@ namespace KK.App.Tests.Flow
         [Test]
         public void Enter_ShowsDefaultLink()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             Assert.That(_context.MenuScreen.IsShown, Is.True);
             Assert.That(_context.MenuScreen.ShownLink, Is.EqualTo(FlowTestContext.DefaultLink));
@@ -32,9 +32,9 @@ namespace KK.App.Tests.Flow
         {
             var machine = new GameStateMachine();
             var screen = new FakeMenuScreen();
-            machine.Register(new MenuState(machine, screen, new FakeArticleLinkValidator(), null));
+            machine.Register(new TrainingMenuState(machine, screen, new FakeArticleLinkValidator(), null));
 
-            machine.Enter<MenuState>();
+            machine.Enter<TrainingMenuState>();
 
             Assert.That(screen.ShownLink, Is.Empty);
         }
@@ -42,7 +42,7 @@ namespace KK.App.Tests.Flow
         [Test]
         public void LibrarySelected_LoadsFromLibrary()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             _context.MenuScreen.ClickLibrary();
 
@@ -55,7 +55,7 @@ namespace KK.App.Tests.Flow
         [Test]
         public void ValidArticleSelected_LoadsThatArticle()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             _context.MenuScreen.ClickArticle(FakeArticleLinkValidator.ValidLink);
 
@@ -70,11 +70,11 @@ namespace KK.App.Tests.Flow
         [TestCase(null)]
         public void InvalidArticleSelected_StaysInMenuWithError(string link)
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             _context.MenuScreen.ClickArticle(link);
 
-            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<MenuState>());
+            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TrainingMenuState>());
             Assert.That(_context.MenuScreen.LinkErrorCount, Is.EqualTo(1));
             Assert.That(_context.MenuScreen.IsShown, Is.True);
             Assert.That(_context.ProviderFactory.RequestedSources, Is.Empty, "Загрузка не должна начинаться");
@@ -84,7 +84,7 @@ namespace KK.App.Tests.Flow
         public void InvalidLink_ThenValid_Loads()
         {
             // Ошибка не отписывает меню от событий: игрок исправляет ссылку и пробует снова
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
             _context.MenuScreen.ClickArticle(InvalidLink);
 
             _context.MenuScreen.ClickArticle(FakeArticleLinkValidator.ValidLink);
@@ -95,10 +95,10 @@ namespace KK.App.Tests.Flow
         [Test]
         public void ReturnToMenu_ShowsLastEnteredLink()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
             _context.MenuScreen.ClickArticle(FakeArticleLinkValidator.ValidLink);
 
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             Assert.That(_context.MenuScreen.ShownLink, Is.EqualTo(FakeArticleLinkValidator.ValidLink));
         }
@@ -106,11 +106,11 @@ namespace KK.App.Tests.Flow
         [Test]
         public void ReturnToMenu_AfterInvalidLink_KeepsItForEditing()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
             _context.MenuScreen.ClickArticle(InvalidLink);
 
             // Повторный вход (Exit + Enter) — как возврат в меню
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             Assert.That(_context.MenuScreen.ShownLink, Is.EqualTo(InvalidLink));
         }
@@ -118,7 +118,7 @@ namespace KK.App.Tests.Flow
         [Test]
         public void Exit_HidesAndUnsubscribes()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
 
             _context.Machine.Exit();
 
@@ -133,9 +133,9 @@ namespace KK.App.Tests.Flow
             var screen = new FakeMenuScreen();
             var validator = new FakeArticleLinkValidator();
 
-            Assert.Throws<ArgumentNullException>(() => new MenuState(null, screen, validator, ""));
-            Assert.Throws<ArgumentNullException>(() => new MenuState(machine, null, validator, ""));
-            Assert.Throws<ArgumentNullException>(() => new MenuState(machine, screen, null, ""));
+            Assert.Throws<ArgumentNullException>(() => new TrainingMenuState(null, screen, validator, ""));
+            Assert.Throws<ArgumentNullException>(() => new TrainingMenuState(machine, null, validator, ""));
+            Assert.Throws<ArgumentNullException>(() => new TrainingMenuState(machine, screen, null, ""));
         }
     }
 }

@@ -26,7 +26,7 @@ namespace KK.App.Tests.Flow
 
         public FlowTestContext(bool replaceYo = true)
         {
-            Machine.Register(new MenuState(Machine, MenuScreen, new FakeArticleLinkValidator(), DefaultLink));
+            Machine.Register(new TrainingMenuState(Machine, MenuScreen, new FakeArticleLinkValidator(), DefaultLink));
             Machine.Register(new LoadingState(Machine, LoadingScreen, ProviderFactory,
                 new TextNormalizationOptions { ReplaceYo = replaceYo }, Logger));
             Machine.Register(new TypingState(Machine, TypingScreen, InputFactory, Clock));

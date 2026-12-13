@@ -10,14 +10,12 @@ namespace KK.Presentation.Menu
         [SerializeField] private Button _training;
         [SerializeField] private Button _story;
         [SerializeField] private Button _quit;
-        [SerializeField] private GameObject _trainingHeader;
 
         public event Action TrainingSelected;
         public event Action StorySelected;
 
         public void Show()
         {
-            _trainingHeader.SetActive(false);
             _quit.gameObject.SetActive(Application.platform == RuntimePlatform.WindowsPlayer);
             gameObject.SetActive(true);
         }
@@ -25,7 +23,6 @@ namespace KK.Presentation.Menu
         public void Hide()
         {
             if (this) gameObject.SetActive(false);
-            if (_trainingHeader) _trainingHeader.SetActive(true);
         }
 
         private void OnEnable()

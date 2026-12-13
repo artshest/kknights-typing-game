@@ -20,7 +20,7 @@ namespace KK.Build.Editor
     // Ошибки блокируют сборку (собрать правильно нельзя), предупреждения — нет: решает разработчик.
     internal static class PreBuildChecks
     {
-        // Поле TypingTextProviderFactory. Ищется текстом в файле сцены: тулза не ссылается на игровые сборки
+        // Поле TypingTextProviderFactory. Ищется текстом в сцене и зависимых префабах: тулза не ссылается на игровые сборки
         // и не открывает сцены — это сбросило бы текущую сцену редактора.
         private const string DebugTextMarker = "_useDebugText: 1";
         private const string McpRuntimeAssemblyPrefix = "MCPForUnity";
@@ -87,10 +87,13 @@ namespace KK.Build.Editor
                 result.Warnings.Add($"{profile.name}: включён Development Build в релизном профиле.");
             }
 
-            foreach (var scenePath in GetScenePaths(profile))
+            var dependencies = AssetDatabase.GetDependencies(GetScenePaths(profile).Where(File.Exists).ToArray());
+            foreach (var path in dependencies)
             {
-                if (File.Exists(scenePath) && File.ReadAllText(scenePath).Contains(DebugTextMarker))
-                    result.Warnings.Add($"{profile.name}: в сцене {Path.GetFileName(scenePath)} включён отладочный текст (_useDebugText).");
+                if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase) &&
+                    !path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
+                if (File.Exists(path) && File.ReadAllText(path).Contains(DebugTextMarker))
+                    result.Warnings.Add($"{profile.name}: в {Path.GetFileName(path)} включён отладочный текст (_useDebugText).");
             }
 
             return result;

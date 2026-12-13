@@ -84,7 +84,7 @@ namespace KK.App.Tests.Flow
         public void OutsideTyping_NoInputCreated()
         {
             // Пока игрок вводит ссылку в меню или ждёт загрузку, клавиатуру никто не слушает
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
             _context.MenuScreen.ClickLibrary();
 
             Assert.That(_context.InputFactory.Created, Is.Empty);
@@ -149,7 +149,7 @@ namespace KK.App.Tests.Flow
 
             _context.ResultsScreen.ClickMenu();
 
-            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<MenuState>());
+            Assert.That(_context.Machine.CurrentState, Is.InstanceOf<TrainingMenuState>());
             Assert.That(_context.ResultsScreen.ShownResult, Is.Null);
             Assert.That(_context.ResultsScreen.HasSubscribers, Is.False);
             Assert.That(_context.MenuScreen.IsShown, Is.True);
@@ -158,7 +158,7 @@ namespace KK.App.Tests.Flow
         [Test]
         public void FullCircle_MenuLibraryResultsMenuArticle_LoadsArticle()
         {
-            _context.Machine.Enter<MenuState>();
+            _context.Machine.Enter<TrainingMenuState>();
             _context.MenuScreen.ClickLibrary();
             _context.Provider.Complete("первый");
             _context.FinishTyping();

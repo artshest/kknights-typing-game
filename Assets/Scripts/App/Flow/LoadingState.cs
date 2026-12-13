@@ -101,7 +101,7 @@ namespace KK.App.Flow
         private void HandleMenuRequested()
         {
             // Exit отменит загрузку, если она ещё идёт
-            _stateMachine.Enter<MenuState>();
+            _stateMachine.Enter<TrainingMenuState>();
         }
     }
 }

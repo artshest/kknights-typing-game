@@ -19,6 +19,26 @@ namespace KK.App.Tests.Flow
             public void Story() => StorySelected?.Invoke();
         }
 
+        private sealed class Training : ITrainingHost
+        {
+            private readonly FlowTestContext _context = new();
+            private Action _back;
+            public FakeMenuScreen Screen => _context.MenuScreen;
+
+            public void StartSession(Action returnToMenu)
+            {
+                _back = returnToMenu;
+                _context.Machine.Enter<TrainingMenuState>();
+                ((TrainingMenuState)_context.Machine.CurrentState).BackRequested += _back;
+            }
+
+            public void EndSession()
+            {
+                ((TrainingMenuState)_context.Machine.CurrentState).BackRequested -= _back;
+                _context.Machine.Exit();
+            }
+        }
+
         private sealed class Episode : IStoryState
         {
             public int Starts;
@@ -30,8 +50,9 @@ namespace KK.App.Tests.Flow
         [Test]
         public void RepeatedModeChanges_OnlyActiveScreenHandlesInput()
         {
-            var context = new FlowTestContext();
-            var machine = context.Machine;
+            var machine = new GameStateMachine();
+            var training = new Training();
+            machine.Register(new TrainingState(machine, training));
             var screen = new MainScreen();
             var episode = new Episode();
             machine.Register<IStoryState>(episode);
@@ -41,14 +62,14 @@ namespace KK.App.Tests.Flow
             {
                 screen.Train();
                 Assert.That(screen.Visible, Is.False);
-                Assert.That(context.MenuScreen.IsShown, Is.True);
+                Assert.That(training.Screen.IsShown, Is.True);
                 screen.Story();
                 Assert.That(episode.Starts, Is.EqualTo(i - 1));
-                context.MenuScreen.ClickBack();
+                training.Screen.ClickBack();
                 Assert.That(screen.Visible, Is.True);
-                Assert.That(context.MenuScreen.HasSubscribers, Is.False);
+                Assert.That(training.Screen.HasSubscribers, Is.False);
                 screen.Story();
-                context.MenuScreen.ClickBack();
+                training.Screen.ClickBack();
                 Assert.That(machine.CurrentState, Is.SameAs(episode));
                 Assert.That(episode.Starts, Is.EqualTo(i));
                 machine.Enter<MainMenuState>();

@@ -46,7 +46,7 @@ namespace KK.App.Flow
 
         private void HandleMenuRequested()
         {
-            _stateMachine.Enter<MenuState>();
+            _stateMachine.Enter<TrainingMenuState>();
         }
     }
 }

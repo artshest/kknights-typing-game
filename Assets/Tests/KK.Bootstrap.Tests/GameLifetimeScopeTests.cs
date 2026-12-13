@@ -4,6 +4,8 @@ using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using KK.App.Flow;
+using KK.Bootstrap.Training;
+using UnityEditor;
 using KK.App.Flow.Screens;
 using KK.App.Logging;
 using KK.App.Texts;
@@ -24,6 +26,22 @@ namespace KK.Bootstrap.Tests
     {
         private Scene _scene;
         private GameLifetimeScope _scope;
+        private TrainingLifetimeScope _training;
+
+        private TrainingFlow StartTraining(ITypingTextProviderFactory provider = null)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Training/TrainingMode.prefab");
+            _training = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, _scene)).GetComponent<TrainingLifetimeScope>();
+            using (LifetimeScope.EnqueueParent(_scope))
+            using (LifetimeScope.Enqueue(builder =>
+            {
+                if (provider != null) builder.RegisterInstance<ITypingTextProviderFactory>(provider);
+            }))
+                _training.Build();
+            var flow = _training.Container.Resolve<TrainingFlow>();
+            flow.Begin(() => { }, null);
+            return flow;
+        }
 
         [SetUp]
         public void SetUp()
@@ -42,6 +60,7 @@ namespace KK.Bootstrap.Tests
         {
             try
             {
+                _training?.DisposeCore();
                 _scope?.DisposeCore();
             }
             finally
@@ -61,9 +80,9 @@ namespace KK.Bootstrap.Tests
 
             Type[] singletonTypes =
             {
-                typeof(GameStateMachine), typeof(MainMenuState), typeof(IStoryState), typeof(MenuState), typeof(LoadingState),
-                typeof(TypingState), typeof(ResultsState), typeof(IClock), typeof(IAppLogger),
-                typeof(ITypingInputFactory), typeof(IArticleLinkValidator)
+                typeof(GameStateMachine), typeof(MainMenuState), typeof(IStoryState), typeof(TrainingState),
+                typeof(IClock), typeof(IAppLogger),
+                typeof(ITypingInputFactory)
             };
             foreach (var type in singletonTypes)
             {
@@ -72,9 +91,20 @@ namespace KK.Bootstrap.Tests
                 Assert.That(container.Resolve(type), Is.SameAs(instance), type.Name);
             }
 
+            Assert.That(container.Resolve<IMainMenuScreen>(), Is.Not.Null);
+            Assert.That(container.TryResolve<IMenuScreen>(out _), Is.False);
+            Assert.That(container.TryResolve<ITypingTextProviderFactory>(out _), Is.False);
+            Assert.That(_scene.GetRootGameObjects().Any(o => o.GetComponentInChildren<TypingView>(true)), Is.False);
+            var global = container.Resolve<GameStateMachine>();
+            StartTraining();
+            container = _training.Container;
+            var local = container.Resolve<GameStateMachine>();
+            Assert.That(local, Is.Not.SameAs(global));
+            Assert.That(local.CurrentState, Is.SameAs(container.Resolve<TrainingMenuState>()));
+            Assert.That(container.Resolve<IArticleLinkValidator>(), Is.Not.Null);
             Type[] screenPorts =
             {
-                typeof(IMainMenuScreen), typeof(IMenuScreen), typeof(ILoadingScreen), typeof(ITypingScreen),
+                typeof(IMenuScreen), typeof(ILoadingScreen), typeof(ITypingScreen),
                 typeof(IResultsScreen), typeof(ITypingTextProviderFactory)
             };
             foreach (var port in screenPorts)
@@ -99,10 +129,7 @@ namespace KK.Bootstrap.Tests
             entryPoint.Start();
 
             Assert.That(machine.CurrentState, Is.SameAs(container.Resolve<MainMenuState>()));
-            Assert.That(((Component)container.Resolve<IMenuScreen>()).gameObject.activeSelf, Is.False);
             Assert.That(menu.gameObject.activeSelf, Is.True);
-            Assert.That(((Component)container.Resolve<ILoadingScreen>()).gameObject.activeSelf, Is.False);
-            Assert.That(((Component)container.Resolve<IResultsScreen>()).gameObject.activeSelf, Is.False);
 
             _scope.DisposeCore();
 
@@ -115,15 +142,11 @@ namespace KK.Bootstrap.Tests
         public void Dispose_WhileLoading_CancelsRequestAndIgnoresLateText(bool ignoreCancellation)
         {
             // Подменяем только внешний источник, сохраняя настоящие GameFlow, состояния и экраны.
-            _scope.DisposeCore();
             using var provider = new PendingArticleProvider(ignoreCancellation);
-            using (LifetimeScope.Enqueue(builder => builder.RegisterInstance<ITypingTextProviderFactory>(provider)))
-                _scope.Build();
-
-            var container = _scope.Container;
+            StartTraining(provider);
+            var container = _training.Container;
             var machine = container.Resolve<GameStateMachine>();
             var loadingScreen = (Component)container.Resolve<ILoadingScreen>();
-            container.Resolve<IReadOnlyList<IStartable>>().Single().Start();
             var source = TextSource.Article("https://kknights.com/posts/5235-valor-mortis");
 
             machine.Enter<LoadingState, TextSource>(source);
@@ -134,7 +157,7 @@ namespace KK.Bootstrap.Tests
             Assert.That(loadingScreen.gameObject.activeSelf, Is.True);
             Assert.That(machine.CurrentState, Is.SameAs(container.Resolve<LoadingState>()));
 
-            _scope.DisposeCore();
+            _training.DisposeCore();
 
             Assert.That(provider.LastToken.IsCancellationRequested, Is.True);
             Assert.That(machine.CurrentState, Is.Null);

@@ -17,14 +17,14 @@ namespace KK.App.Flow
 
         public void Enter()
         {
-            _screen.TrainingSelected += _machine.Enter<MenuState>;
+            _screen.TrainingSelected += _machine.Enter<TrainingState>;
             _screen.StorySelected += _machine.Enter<IStoryState>;
             _screen.Show();
         }
 
         public void Exit()
         {
-            _screen.TrainingSelected -= _machine.Enter<MenuState>;
+            _screen.TrainingSelected -= _machine.Enter<TrainingState>;
             _screen.StorySelected -= _machine.Enter<IStoryState>;
             _screen.Hide();
         }
