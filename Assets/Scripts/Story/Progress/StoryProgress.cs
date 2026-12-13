@@ -14,9 +14,19 @@ namespace KK.Story.Progress
 
         public StoryProgress(StoryStep first = StoryStep.ReadSign) => Step = first;
 
+        public string HeroNote { get; private set; }
+
+        public bool WriteNote(string text)
+        {
+            if (Step != StoryStep.WriteNote || string.IsNullOrWhiteSpace(text)) return false;
+            HeroNote = text;
+            Step = StoryStep.TryFire;
+            return true;
+        }
+
         public bool Complete(StoryStep expected)
         {
-            if (Step != expected || Step >= StoryStep.Finished) return false;
+            if (expected == StoryStep.WriteNote || Step != expected || Step >= StoryStep.Finished) return false;
             Step++;
             return true;
         }

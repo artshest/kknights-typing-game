@@ -1,3 +1,4 @@
+using KK.Story.Dialogue;
 using System.Collections;
 using KK.Story.Player;
 using KK.Story.Progress;
@@ -42,7 +43,7 @@ namespace KK.Story.World
         private void RefreshStory()
         {
             var story = _current.GetComponent<StoryLocation>();
-            var hint = story ? story.Apply(Progress, RefreshStory) : null;
+            var hint = story ? story.Apply(Progress, RefreshStory, GetComponentInChildren<NoteView>()) : null;
             _objective.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(hint));
             _objective.text = hint ?? string.Empty;
         }

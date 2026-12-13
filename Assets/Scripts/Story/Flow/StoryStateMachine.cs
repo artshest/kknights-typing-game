@@ -11,7 +11,7 @@ namespace KK.Story.Flow
 {
     public sealed class StoryStateMachine : MonoBehaviour
     {
-        public enum Phase { Exploration, Dialogue, Transition, Pause, Ending }
+        public enum Phase { Exploration, Dialogue, Transition, Pause, Ending, Note }
 
         [SerializeField] private GameObject _panel;
         [SerializeField] private Button _resume;
@@ -20,13 +20,14 @@ namespace KK.Story.Flow
         [SerializeField] private TMP_Text _message;
         [SerializeField] private GameObject _objective;
 
+        [SerializeField] private NoteView _note;
         private PlayerMovement _player;
         private DialogueView _dialogue;
         private LocationLoader _loader;
         private Action _returnToMenu;
         private Phase _phase;
 
-        public Phase Current => _phase != Phase.Exploration ? _phase :
+        public Phase Current => _note.IsOpen ? Phase.Note : _phase != Phase.Exploration ? _phase :
             _dialogue.IsOpen ? Phase.Dialogue :
             _loader.Travelling ? Phase.Transition : Phase.Exploration;
 
@@ -41,8 +42,15 @@ namespace KK.Story.Flow
         }
 
         // Изолированный запуск в редакторе работает без глобального меню.
-        public bool HandleOverlay(bool escape)
+        public bool HandleOverlay(bool escape, bool enter = false)
         {
+            if (_note.IsOpen)
+            {
+                if (escape) _note.Cancel();
+                else if (_note.IsReading && enter)
+                    _note.Confirm();
+                return true;
+            }
             if (_returnToMenu == null) return false;
             switch (Current)
             {

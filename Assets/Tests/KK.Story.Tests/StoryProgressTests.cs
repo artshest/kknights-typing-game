@@ -14,6 +14,7 @@ namespace KK.Story.Tests
     {
         private GameObject _root;
         private DialogueView _dialogue;
+        private NoteView Note => _root.GetComponentInChildren<NoteView>();
         private StoryLocation _map;
         private StoryProgress _progress;
 
@@ -43,7 +44,7 @@ namespace KK.Story.Tests
             Refresh();
         }
 
-        private void Refresh() => _map.Apply(_progress, Refresh);
+        private void Refresh() => _map.Apply(_progress, Refresh, Note);
 
         private void Read(string path, bool cancel = false)
         {
@@ -58,6 +59,19 @@ namespace KK.Story.Tests
 
         private bool ExitOpen(string name) =>
             _map.transform.Find("Transitions/" + name).GetComponent<LocationExit>().Available;
+
+        [Test]
+        public void Note_RejectsEmptyTextAndCannotBeOverwritten()
+        {
+            Assert.That(_progress.WriteNote("Рано"), Is.False);
+            _progress.Complete(StoryStep.ReadSign);
+            Assert.That(_progress.Complete(StoryStep.WriteNote), Is.False);
+            Assert.That(_progress.WriteNote("   "), Is.False);
+            Assert.That(_progress.WriteNote("Снег"), Is.True);
+            Assert.That(_progress.WriteNote("Замена"), Is.False);
+            Assert.That(_progress.HeroNote, Is.EqualTo("Снег"));
+            Assert.That(new StoryProgress().HeroNote, Is.Null);
+        }
 
         [Test]
         public void CancelAndEarlyInteractions_DoNotAdvance()
@@ -76,7 +90,18 @@ namespace KK.Story.Tests
             Visit("TownSquare");
             Read("Interactables/Sign");
             Assert.That(_progress.Step, Is.EqualTo(StoryStep.WriteNote));
-            Read("Interactables/Sign");
+            var sign = _map.transform.Find("Interactables/Sign").GetComponent<InteractableObject>();
+            sign.Interact(_dialogue);
+            Assert.That(Note.IsOpen, Is.True);
+            Note.Confirm();
+            Assert.That(Note.IsOpen, Is.True);
+            Note.Cancel();
+            Assert.That(_progress.Step, Is.EqualTo(StoryStep.WriteNote));
+            sign.Interact(_dialogue);
+            const string text = "  Ёж <b> & снег! ";
+            Note.GetComponentInChildren<TMPro.TMP_InputField>().text = text;
+            Note.Confirm();
+            Assert.That(_progress.HeroNote, Is.EqualTo(text));
             Read("Interactables/Embers");
             Assert.That(ExitOpen("ToShelter"), Is.False);
             Read("NPC/Scout");
@@ -100,6 +125,12 @@ namespace KK.Story.Tests
             Assert.That(_progress.Step, Is.EqualTo(StoryStep.LightFire));
             Assert.That(_map.transform.Find("NPC/Baker").gameObject.activeSelf, Is.True);
             Read("Interactables/Embers");
+            Assert.That(Note.IsOpen, Is.True);
+            var field = Note.GetComponentInChildren<TMPro.TMP_InputField>();
+            Assert.That(field.readOnly, Is.True);
+            Assert.That(field.textComponent.richText, Is.False);
+            Assert.That(field.text, Is.EqualTo(text));
+            Note.Confirm();
             Assert.That(_progress.Step, Is.EqualTo(StoryStep.Finished));
             Visit("TownSquare");
             Assert.That(_map.transform.Find("Interactables/Embers").GetComponent<SpriteRenderer>().sprite.name,

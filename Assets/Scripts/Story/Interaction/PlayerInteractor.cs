@@ -26,7 +26,7 @@ namespace KK.Story.Interaction
             _target = null;
             var keyboard = Keyboard.current;
             if (keyboard == null || !Application.isFocused) return;
-            if (_flow && _flow.HandleOverlay(keyboard.escapeKey.wasPressedThisFrame)) return;
+            if (_flow && _flow.HandleOverlay(keyboard.escapeKey.wasPressedThisFrame, keyboard.enterKey.wasPressedThisFrame)) return;
             bool interact = keyboard.eKey.wasPressedThisFrame;
             if (_dialogue.IsOpen)
             {

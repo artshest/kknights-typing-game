@@ -1,3 +1,4 @@
+using KK.Story.Dialogue;
 using System;
 using KK.Story.Dialogue;
 using KK.Story.Interaction;
@@ -33,7 +34,7 @@ namespace KK.Story.Progress
 
         public StoryStep PreviewStep => _previewStep;
 
-        public string Apply(StoryProgress progress, Action refresh)
+        public string Apply(StoryProgress progress, Action refresh, NoteView note)
         {
             if (_home) progress.Complete(StoryStep.ReturnHome);
             var step = progress.Step;
@@ -49,9 +50,25 @@ namespace KK.Story.Progress
                 rule.Target.SetActive(rule.Visible);
                 if (rule.Sprite) rule.Target.GetComponent<SpriteRenderer>().sprite = rule.Sprite;
                 if (!rule.Target.TryGetComponent<InteractableObject>(out var actor)) continue;
-                actor.Configure(rule.Dialogue, rule.CompleteOnRead && rule.From == step
-                    ? () => { if (progress.Complete(step)) refresh(); }
-                    : null);
+                if (!rule.CompleteOnRead || rule.From != step)
+                    actor.Configure(rule.Dialogue, null);
+                else if (step == StoryStep.WriteNote)
+                    actor.Configure(null, null, () => note.Write(text =>
+                    {
+                        if (progress.WriteNote(text)) refresh();
+                    }));
+                else
+                    actor.Configure(rule.Dialogue, () =>
+                    {
+                        void Complete()
+                        {
+                            if (progress.Complete(step)) refresh();
+                        }
+
+                        if (step == StoryStep.LightFire && progress.HeroNote != null)
+                            note.Read(progress.HeroNote, Complete);
+                        else Complete();
+                    });
             }
 
             string hint = null;
